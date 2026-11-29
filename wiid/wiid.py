@@ -21,7 +21,7 @@ from pathlib import Path
 import evdev
 from evdev import UInput, ecodes as e
 
-from devtools import launch_with_scripts
+from devtools import attach_to_port, launch_with_scripts
 from home import Home
 from messages import Messages
 from network import Bluetooth, Wifi
@@ -249,8 +249,17 @@ class Session:
     def _start(self, channel):
         if "command" in channel:
             # A native app rather than a web page.
-            return subprocess.Popen(channel["command"], start_new_session=True,
+            cmd = list(channel["command"])
+            port = channel.get("devtools_port")
+            if port and cmd[:2] == ["flatpak", "run"]:
+                # A Qt WebEngine app: open DevTools on 127.0.0.1 so the volume can show.
+                cmd.insert(2, f"--env=QTWEBENGINE_CHROMIUM_FLAGS=--remote-debugging-port={port}")
+            proc = subprocess.Popen(cmd, start_new_session=True,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if port:
+                attach_to_port(proc, port, [(UI_DIR / "volume.js").read_text(encoding="utf-8")],
+                               log, on_message=page_message)
+            return proc
         extra = [f"--user-agent={channel['user_agent']}"] if channel.get("user_agent") else []
         if channel.get("spatial_navigation"):
             extra.append("--enable-spatial-navigation")  # arrow keys move between links

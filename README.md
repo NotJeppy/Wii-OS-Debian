@@ -98,8 +98,8 @@ either way are welcome.
 
 On a remote, OK and Play/Pause are A, Back is B (hold it for a second for
 Home), Menu is Y, and Home and Power both go home. The volume buttons change
-the PC's volume and show it in the top corner (over the menu and web
-channels, not over Plex or Moonlight). If OK does nothing, the remote is
+the PC's volume and show it in the top corner (over the menu, web channels
+and Plex, fullscreen video included; not over Moonlight). If OK does nothing, the remote is
 probably in mouse mode: switch that off.
 | Roku remotes | Not supported yet |
 
@@ -141,6 +141,9 @@ the disk you choose, and it needs an internet connection.
     and frame, through Chrome's DevTools pipe (`wiid/devtools.py`), in an
     isolated world the site's scripts can't touch
   - `command` / `stop`: run a native app instead, and how to fully close it
+  - `devtools_port`: for a Qt WebEngine app run with `flatpak run` (Plex), a
+    DevTools port on 127.0.0.1 that wiid opens and uses to show the volume
+    indicator (`ui/volume.js`, which every web channel gets too)
   - `flatpak` / `flatpak_overrides`: the Flathub app the shop downloads for
     this user when they get the channel (removed again when they delete it)
   - `raw_controller`: hand the real controller to the app (for games) instead

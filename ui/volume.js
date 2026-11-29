@@ -1,11 +1,19 @@
 // Volume indicator, shown when the volume changes (a remote's volume buttons).
-// wiid injects this into the menu and every web channel, in the same isolated
-// world as the on-screen keyboard, and calls __wiiVolume(percent, muted) over
-// the DevTools pipe. Only the top frame draws it.
+// wiid injects this into the menu, every web channel and Plex, in the same
+// isolated world as the on-screen keyboard, and calls __wiiVolume(percent,
+// muted) over DevTools. Only the top frame draws it.
 (() => {
   if (window.__wiiVolume || window !== window.top) return;
 
   const host = document.createElement("div");
+  // A popover sits in the top layer, so it shows over fullscreen video too.
+  // Its own styles (a centred, bordered box) are undone here.
+  const topLayer = "showPopover" in host;
+  if (topLayer) {
+    host.popover = "manual";
+    host.style.cssText = "position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0;"
+      + " border: 0; background: transparent; overflow: visible; pointer-events: none;";
+  }
   const root = host.attachShadow({ mode: "closed" });
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`
@@ -61,7 +69,14 @@
   let hideTimer = null;
   window.__wiiVolume = (percent, muted) => {
     host.style.setProperty("--u", `${Math.max(0.5, innerWidth / 1920)}px`);
-    if (!host.isConnected) (document.body || document.documentElement).append(host);
+    const parent = topLayer ? document.documentElement
+      : document.fullscreenElement || document.body || document.documentElement;
+    if (host.parentNode !== parent) parent.append(host);
+    if (topLayer) {
+      // Shown again each time, to go above anything that went fullscreen since.
+      if (host.matches(":popover-open")) host.hidePopover();
+      host.showPopover();
+    }
     wrap.classList.toggle("muted", muted);
     fill.style.width = `${percent}%`;
     num.textContent = muted ? "Muted" : `${percent}%`;

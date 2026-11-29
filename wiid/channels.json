@@ -33,7 +33,8 @@
       "flatpak",
       "kill",
       "tv.plex.PlexHTPC"
-    ]
+    ],
+    "devtools_port": 9230
   },
   {
     "id": "internet",
